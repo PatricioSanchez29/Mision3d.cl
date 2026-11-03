@@ -12,7 +12,11 @@
 
   function openWhatsApp(message, agent) {
     track('sales_agent_start', { agent });
-    window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, '_blank', 'noopener');
+    const url = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+    if (typeof window.gtag_report_conversion === 'function') {
+      window.gtag_report_conversion();
+    }
+    window.open(url, '_blank', 'noopener');
   }
 
   function value(form, name) {

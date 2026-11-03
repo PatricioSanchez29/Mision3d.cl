@@ -1162,6 +1162,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
 
     const waPhone = '56950503585';
     const waUrl = `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`;
+    gtag_report_conversion();
     window.open(waUrl, '_blank');
   });
   $('#clearCart')?.addEventListener('click', ()=>{
@@ -1678,6 +1679,23 @@ document.addEventListener('DOMContentLoaded', ()=>{
 /* =========================================================
    SEGUIMIENTO DE CONVERSIONES DE WHATSAPP (GOOGLE ADS & GA4)
    ========================================================= */
+function gtag_report_conversion(url) {
+  var callback = function () {
+    if (typeof url !== 'undefined') {
+      window.location = url;
+    }
+  };
+  if (typeof gtag === 'function') {
+    gtag('event', 'conversion', {
+      'send_to': 'AW-18407050174/hcjKCPD1ue4cEL6XlclE',
+      'value': 1.0,
+      'currency': 'CLP',
+      'event_callback': callback
+    });
+  }
+  return false;
+}
+
 document.addEventListener('click', function(e) {
   const target = e.target.closest('a[href*="wa.me"], a[href*="whatsapp.com"], #btnOrderWA, #shareWA, .btn-wa-order, .whatsapp-float');
   if (target) {
@@ -1692,12 +1710,7 @@ document.addEventListener('click', function(e) {
           event_category: 'WhatsApp',
           event_label: target.id || 'WhatsApp Lead'
         });
-        // Conversión Google Ads - WhatsApp Contacto
-        gtag('event', 'conversion', {
-          'send_to': 'AW-18407050174/hcjKCPDlue4cEL6XlclE',
-          'value': 1.0,
-          'currency': 'CLP'
-        });
+        gtag_report_conversion();
       }
       if (typeof window.gaEvent === 'function') {
         window.gaEvent('whatsapp_click', {
@@ -1710,4 +1723,3 @@ document.addEventListener('click', function(e) {
     }
   }
 }, true);
-
