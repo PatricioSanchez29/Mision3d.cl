@@ -47,42 +47,6 @@
     gtag('config', 'AW-18407050174');
     gtag('config', 'G-XKQGMM6ZK0');
   </script>
-  <style>
-    .discount-toggle {
-      display: flex;
-      align-items: center;
-      padding: 8px 16px;
-      background: #f0f9ff;
-      border: 1px solid #0ea5e9;
-      border-radius: 8px;
-      margin-left: 12px;
-      transition: all 0.2s ease;
-    }
-    .discount-toggle:hover {
-      background: #e0f2fe;
-      box-shadow: 0 2px 8px rgba(14, 165, 233, 0.2);
-    }
-    .discount-toggle label {
-      margin: 0;
-      user-select: none;
-    }
-    .discount-toggle input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
-      cursor: pointer;
-      accent-color: #0ea5e9;
-    }
-    @media (max-width: 768px) {
-      .catalog-controls-advanced .left {
-        flex-wrap: wrap;
-        gap: 8px;
-      }
-      .discount-toggle {
-        margin-left: 0;
-        width: 100%;
-      }
-    }
-  </style>
 </head>
 <body>
   <header class="header">
@@ -134,13 +98,6 @@
     <nav class="breadcrumbs"><a href="index.html">Inicio</a> <span class="crumb-sep">›</span> <span>Productos</span></nav>
     <h2 class="catalog-title">Catálogo de Productos</h2>
     
-    <!-- Píldoras de categoría rápidas -->
-    <div class="category-pills-wrap">
-      <div class="category-pills" id="categoryPills">
-        <button class="cat-pill active" data-cat="all">✨ Todos</button>
-      </div>
-    </div>
-
     <!-- Filtros Rápidos de Precio y Ofertas -->
     <div class="price-pills-wrap">
       <span class="price-pills-label">Precio:</span>
@@ -191,23 +148,25 @@
               <option value="newest">Más nuevo</option>
             </select>
             <!-- Selector de categoría: se poblará dinámicamente al cargar PRODUCTS -->
-            <select id="categorySelect" class="sort-select" style="margin-left:8px; min-width:180px">
+            <select id="categorySelect" class="sort-select">
               <option value="all">Todas las categorías</option>
             </select>
             <div class="discount-toggle">
-              <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 0.9rem;">
-                <input type="checkbox" id="discountToggle" style="cursor: pointer;">
-                <span>🏷️ Solo con descuento</span>
+              <label>
+                <input type="checkbox" id="discountToggle">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+                <span>Solo con descuento</span>
               </label>
             </div>
-            <button id="openFilters" class="filters-btn" aria-haspopup="dialog" aria-controls="filtersDrawer" aria-expanded="false">
-              <span>🧰 Filtros</span>
-            </button>
           </div>
           <div class="right">
-            <div class="view-toggle">
-              <button id="viewGrid" class="view-btn active" title="Vista grid">▦</button>
-              <button id="viewList" class="view-btn" title="Vista lista">☰</button>
+            <div class="view-toggle" role="group" aria-label="Cambiar vista de productos">
+              <button id="viewGrid" class="view-btn active" title="Vista cuadrícula" aria-label="Vista cuadrícula">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+              </button>
+              <button id="viewList" class="view-btn" title="Vista lista" aria-label="Vista lista">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg>
+              </button>
             </div>
           </div>
         </div>
@@ -507,40 +466,6 @@
   }
   cargarProductosDesdeSupabase();
 
-  // Inicializar Píldoras de Categoría Rápidas
-  function initCategoryPills() {
-    const container = document.getElementById('categoryPills');
-    if (!container) return;
-    const prods = window.PRODUCTS || [];
-    const cats = [...new Set(prods.map(p => p.category).filter(Boolean))].sort();
-    if (!cats.length) return;
-    
-    let html = '<button class="cat-pill active" data-cat="all">✨ Todos</button>';
-    cats.forEach(c => {
-      html += `<button class="cat-pill" data-cat="${c}">${c}</button>`;
-    });
-    container.innerHTML = html;
-
-    container.querySelectorAll('.cat-pill').forEach(btn => {
-      btn.addEventListener('click', () => {
-        container.querySelectorAll('.cat-pill').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        const cat = btn.getAttribute('data-cat');
-        const catValue = cat === 'all' ? '' : cat;
-        
-        // Sincronizar selectores existentes
-        const sel = document.getElementById('categorySelect');
-        if (sel) sel.value = cat;
-        const selHeader = document.getElementById('headerCategorySelect');
-        if (selHeader) selHeader.value = cat;
-        
-        if (typeof window.renderCatalog === 'function') {
-          window.renderCatalog(catValue);
-        }
-      });
-    });
-  }
-
   // Inicializar Píldoras de Rango de Precios
   function initPricePills() {
     const pContainer = document.getElementById('pricePills');
@@ -558,7 +483,7 @@
     });
   }
 
-  window.addEventListener('productsLoaded', () => { initCategoryPills(); initPricePills(); });
-  document.addEventListener('productsReady', () => { initCategoryPills(); initPricePills(); });
+  window.addEventListener('productsLoaded', () => { initPricePills(); });
+  document.addEventListener('productsReady', () => { initPricePills(); });
 </script>
 </body></html>
